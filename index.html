@@ -54,7 +54,7 @@ label.ck input{width:22px;height:22px;min-height:0}
  <div class="f"><b>From</b><input id="from" list="aps" autocomplete="off" value="SIN" aria-label="From airport"><small id="fromN"></small></div>
  <div class="f"><b>To</b><input id="to" list="aps" autocomplete="off" value="LHR" aria-label="To airport"><small id="toN"></small></div>
  <div class="f"><b>Departs (local time at origin)</b><div class="row"><input type="date" id="dd" aria-label="Departure date"><input type="time" id="dt" value="23:35" aria-label="Departure time"></div></div>
- <div class="f"><b>Arrives (local time at destination)</b><div class="row"><input type="date" id="ad" aria-label="Arrival date"><input type="time" id="at" value="06:00" aria-label="Arrival time"></div></div>
+ <div class="f"><b>Arrives (local time at destination)</b><div class="row"><input type="date" id="ad" aria-label="Arrival date"><input type="time" id="at" value="06:00" aria-label="Arrival time"></div><small id="adN"></small></div>
 </div>
 <details class="set"><summary>Calculation settings</summary>
 <div class="grid">
@@ -174,6 +174,8 @@ function zoned(date,time,tz){const[y,mo,d]=date.split('-').map(Number),[h,mi]=ti
 function tf(ms,tz,wd=true){const o=parts(ms,tz);return(wd?o.weekday+' ':'')+o.hour+':'+o.minute}
 function dur(ms){const m=Math.round(Math.abs(ms)/6e4);return(m>=60?Math.floor(m/60)+'h ':'')+(m%60)+'m'}
 function ll(p){return Math.abs(p.lat).toFixed(1)+'°'+(p.lat>=0?'N':'S')+' '+Math.abs(p.lon).toFixed(1)+'°'+(p.lon>=0?'E':'W')}
+function addDay(ds,n){const[y,m,d]=ds.split('-').map(Number),x=new Date(Date.UTC(y,m-1,d+n));return x.toISOString().slice(0,10)}
+let lastDd='';
 function esc(s){return String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
 
 function place(v){
@@ -202,8 +204,13 @@ function run(e){
  if(!A||!B){err.textContent='Pick both airports from the list (or type coordinates).';return}
  if(!$('dd').value||!$('dt').value||!$('ad').value||!$('at').value){err.textContent='Add departure and arrival dates and times.';return}
  opt={asrF:+$('asr').value,fa:+$('fa').value||18,ia:+$('ia').value||18,dip:$('dip').checked,cru:(+$('cru').value||0)*0.3048};
- const dep=zoned($('dd').value,$('dt').value,A.tz),arr=zoned($('ad').value,$('at').value,B.tz),len=arr-dep;
+ const dep=zoned($('dd').value,$('dt').value,A.tz);
+ let arr=zoned($('ad').value,$('at').value,B.tz),moved=0;
+ while(arr<=dep&&moved<3){$('ad').value=addDay($('ad').value,1);moved++;arr=zoned($('ad').value,$('at').value,B.tz)}
+ const len=arr-dep;
  if(!(len>0)){err.textContent='Arrival needs to be after departure — check the dates.';return}
+ $('adN').textContent=moved?`Moved to ${tf(arr,B.tz,true).split(' ')[0]} ${$('ad').value.split('-').reverse().join('/')} — the arrival time was before take-off, so it's taken as the next day`:'';
+ lastDd=$('dd').value;
  if(len>30*H){err.textContent='That flight is longer than 30 hours — check the dates.';return}
  try{localStorage.setItem('flightSalah',JSON.stringify(['from','to','dd','dt','ad','at'].map(i=>$(i).value)))}catch(x){}
 
@@ -264,6 +271,8 @@ const t1=new Date(td.getFullYear(),td.getMonth(),td.getDate()+1),t2=new Date(td.
 $('dd').value=ld(t1);$('ad').value=ld(t2);
 try{const s=JSON.parse(localStorage.getItem('flightSalah')||'null');if(Array.isArray(s)&&s.length===6)['from','to','dd','dt','ad','at'].forEach((i,k)=>{if(s[k])$(i).value=s[k]})}catch(x){}
 $('fm').addEventListener('submit',run);
+// changing the departure date moves the arrival date by the same number of days
+$('dd').addEventListener('change',()=>{const n=$('dd').value;if(lastDd&&n&&$('ad').value){const k=Math.round((Date.parse(n)-Date.parse(lastDd))/864e5);if(k)$('ad').value=addDay($('ad').value,k)}lastDd=n});
 let tm;$('fm').addEventListener('change',()=>{clearTimeout(tm);tm=setTimeout(run,250)});
 run();
 }
