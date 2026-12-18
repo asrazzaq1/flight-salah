@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prayer times on a flight</title>
-<meta name="claude:search" content="A calculator that works out when each of the five daily Islamic prayers begins and ends during a flight, using the great-circle route and the sun's position at the plane's location. Enter departure and arrival airports and local times to get a sky-colour timeline, prayer windows, Hanafi Asr and Isha options, and the Qibla direction relative to the plane's nose. Similar to an in-flight salah or namaz time finder.">
+<meta name="claude:search" content="A calculator that works out when each of the five daily Islamic prayers begins and ends during a flight, using the great-circle route and the sun's position at the plane's location. Enter departure and arrival airports and local times to get a sky-colour timeline, prayer windows, Hanafi Asr and Isha options, and the Qibla direction relative to the plane's nose. Also links a how-to video and scholars' answers on praying on board and combining prayers. Similar to an in-flight salah or namaz time finder.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -105,6 +105,47 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
 th{font-weight:600;color:var(--mute);font-size:14px}
 .note{color:var(--mute);font-size:14px;max-width:70ch;margin:24px 0 40px}
 </style>
+
+<style>
+#guide p{color:var(--mute);max-width:65ch;margin:0 0 14px}
+.vid{display:flex;gap:14px;align-items:center;background:var(--band);color:#fff;border-radius:16px;padding:16px 18px;text-decoration:none;margin:0 0 22px}
+.vid i{flex:none;width:48px;height:48px;border-radius:50%;background:var(--acc);display:grid;place-items:center}
+.vid i::after{content:"";border-left:16px solid #1b1430;border-block:10px solid transparent;margin-left:4px}
+.vid span{display:block;color:#cfc5ee;font-size:14px}
+details.fold{border:1px solid var(--line);border-radius:14px;margin:0 0 12px;background:var(--bg)}
+details.fold>summary{list-style:none;cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;font:700 18px/1.2 Outfit,system-ui,sans-serif}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"Show";flex:none;font:600 14px Inter,sans-serif;padding:6px 14px;border-radius:999px;background:var(--line);color:var(--ink)}
+details.fold[open]>summary::after{content:"Hide"}
+details.fold>summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:14px}
+details.fold>div{padding:0 16px 16px}
+#guide{margin:6px 0 18px}
+.links{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.links a{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;min-height:44px}
+.links a span{display:block;color:var(--mute);font-size:14px}
+.links a:hover,.vid:hover{border-color:var(--acc)}
+footer{background:var(--band);color:#d7cff0;padding:22px 0;font-size:15px}
+footer a{color:#fff;font-weight:600}
+</style>
+<div id="hold" hidden><section id="guide">
+<h2>Praying on board</h2>
+<p>Scholars differ on details such as praying seated and combining prayers. These answers explain the rulings. Check with a scholar you trust for your own situation.</p>
+<a class="vid" href="https://youtube.com/shorts/P82u8AC2vrY" target="_blank" rel="noopener"><i></i><div><strong>Video: how to pray on a plane</strong><span>Watch on YouTube</span></div></a>
+<details class="fold"><summary>How to pray on a plane</summary><div><ul class="links">
+<li><a href="https://islamqa.org/hanafi/darul-iftaa-chicago/271239/how-to-pray-salah-on-an-airplane-a-detailed-fiqh-guide-2/" target="_blank" rel="noopener">How to pray salah on an airplane: a detailed fiqh guide<span>Darul Iftaa Chicago · Hanafi</span></a></li>
+<li><a href="https://islamqa.org/hanafi/darulfiqh/76416/how-do-i-perform-salah-on-an-aeroplane/" target="_blank" rel="noopener">How do I perform salah on an aeroplane?<span>Darulfiqh · Hanafi</span></a></li>
+<li><a href="https://islamqa.org/hanafi/darulifta-deoband/137661/" target="_blank" rel="noopener">Can I pray fard salah sitting on a flight? Do I need to repeat it?<span>Darul Uloom Deoband · Hanafi</span></a></li>
+<li><a href="https://islamqa.info/en/answers/21874" target="_blank" rel="noopener">Praying on board an airplane<span>IslamQA.info · Hanbali</span></a></li>
+</ul>
+</div></details>
+<details class="fold"><summary>Combining prayers when travelling</summary><div><ul class="links">
+<li><a href="https://islamqa.org/hanafi/islamicportal/117730/combining-prayers-for-travellers/" target="_blank" rel="noopener">Combining prayers for travellers<span>IslamicPortal · Hanafi</span></a></li>
+<li><a href="https://islamqa.org/hanafi/daruliftaa-birmingham/170696/can-a-hanafi-combine-salah/" target="_blank" rel="noopener">Can a Hanafi combine salah?<span>Darul Ifta Birmingham · Hanafi</span></a></li>
+<li><a href="https://islamqa.org/?p=271096" target="_blank" rel="noopener">Combining prayers while travelling: a Hanafi perspective<span>Darul Iftaa Chicago · Hanafi</span></a></li>
+<li><a href="https://islamqa.info/en/answers/49885" target="_blank" rel="noopener">Is combining prayers when travelling permissible?<span>IslamQA.info · Hanbali</span></a></li>
+</ul></div></details>
+</section></div>
+<footer><div class="wrap">Made by Sultan's Shield · <a href="https://www.instagram.com/sultans.shield" target="_blank" rel="noopener">Follow on Instagram @sultans.shield</a></div></footer>
 
 <script>
 {
@@ -311,7 +352,7 @@ function tf(ms,tz,wd=true){const o=parts(ms,tz);return(wd?o.weekday+' ':'')+o.ho
 function dur(ms){const m=Math.round(Math.abs(ms)/6e4);return(m>=60?Math.floor(m/60)+'h ':'')+(m%60)+'m'}
 function ll(p){return Math.abs(p.lat).toFixed(1)+'°'+(p.lat>=0?'N':'S')+' '+Math.abs(p.lon).toFixed(1)+'°'+(p.lon>=0?'E':'W')}
 function addDay(ds,n){const[y,m,d]=ds.split('-').map(Number),x=new Date(Date.UTC(y,m-1,d+n));return x.toISOString().slice(0,10)}
-let lastDd='';
+let lastDd='',groundOpen=false;
 function lab(n){return !n||n==='unknown'?'—':n==='sunrise'?'None due':NAME[n]}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
 
@@ -390,6 +431,7 @@ function run(e){
  const table=(P,date)=>{const d0=zoned(date,'00:00',P.tz),ev=scan(d0,d0+24*H,()=>({lat:P.lat,lon:P.lon,h:0}),12e4),g=k=>{const x=ev.find(v=>v.name===k);return x?tf(x.t,P.tz,false):'—'};return['fajr','sunrise','zuhr','asr','maghrib','isha'].map(g)};
  const ta=table(A,$('dd').value),tb=table(B,$('ad').value);
 
+ const gd=$('guide');$('hold').appendChild(gd);
  $('out').innerHTML=`
 <p class="headline">${onboard.length?`${onboard.length>1?'Prayers that fall':'Prayer that falls'} entirely in the air: <em>${onboard.join(', ')}</em>`:`No prayer falls entirely in the air${touching.length?` — but ${esc(touching.join(', '))} time${touching.length>1?'s overlap':' overlaps'} the flight`:''}`}</p>
 <div class="sum"><span><strong>${dur(len)}</strong>flight time</span><span><strong>${Math.round(dist(A,B)).toLocaleString()} km</strong>great-circle route</span><span><strong>${lab(last&&last.name)}</strong>time at takeoff</span><span><strong>${lab(wins[wins.length-1].name)}</strong>time on landing</span></div>
@@ -398,11 +440,13 @@ function run(e){
 <h2 style="margin-top:28px">Prayer windows, in order</h2>
 <p style="margin:-4px 0 12px;color:var(--mute);font-size:14px">Times shown in both ${esc(A.code)} and ${esc(B.code)} local time.</p>
 <div class="wins">${cards}</div>
-<h2>On the ground, for comparison</h2>
-<div class="scroll"><table><thead><tr><th></th><th>${esc(A.code)} · ${esc($('dd').value)}</th><th>${esc(B.code)} · ${esc($('ad').value)}</th></tr></thead><tbody>
+<div id="guideSlot"></div>
+<details class="fold" id="groundF"${groundOpen?' open':''}><summary>On the ground, for comparison</summary><div><div class="scroll"><table><thead><tr><th></th><th>${esc(A.code)} · ${esc($('dd').value)}</th><th>${esc(B.code)} · ${esc($('ad').value)}</th></tr></thead><tbody>
 ${['Fajr','Sunrise','Zuhr','Asr','Maghrib','Isha'].map((n,i)=>`<tr><th scope="row">${n}</th><td>${ta[i]}</td><td>${tb[i]}</td></tr>`).join('')}
-</tbody></table></div>
+</tbody></table></div></div></details>
 <p class="note">How it works: the plane is assumed to fly the shortest (great-circle) route at a steady speed, climbing for the first ~25 minutes and descending for the last ~30. Every minute the app checks the sun's height and shadow at the plane's position, so times can differ from the ground by a lot on east–west flights. Real routes, delays and winds shift things, so allow 10–15 minutes either side and go by what you see through the window where you can. These are calculated times, not rulings — for questions like praying seated or facing Qibla on board, ask your scholar.</p>`;
+ $('guideSlot').replaceWith(gd);
+ $('groundF').addEventListener('toggle',e=>groundOpen=e.target.open);
 }
 
 // defaults: saved inputs, else a sample flight tomorrow
