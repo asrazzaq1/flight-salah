@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prayer times on a flight</title>
+<meta name="claude:search" content="A calculator that works out when each of the five daily Islamic prayers begins and ends during a flight, using the great-circle route and the sun's position at the plane's location. Enter departure and arrival airports and local times to get a sky-colour timeline, prayer windows, Hanafi Asr and Isha options, and the Qibla direction relative to the plane's nose. Similar to an in-flight salah or namaz time finder.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d24);--card:light-dark(#f6f3fb,#1d1636);--ink:light-dark(#1b1430,#f1edf9);--mute:light-dark(#625a78,#a9a0c2);--line:light-dark(#e3dcef,#33294f);--band:#231942;--acc:#ff7b54;--sky:#5fa8d3}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.1;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding:28px 0 26px}
+header h1{font-size:clamp(32px,7vw,48px);font-weight:700}
+header p{margin:10px 0 0;color:#d7cff0;max-width:60ch}
+</style>
+<header><div class="wrap">
+<h1>When to pray on your flight</h1>
+<p>Follows the plane along its route and works out, from where the sun actually is above you, when each prayer time starts and ends on board.</p>
+</div></header>
+
+<style>
+form{background:var(--band);padding:0 0 26px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
+.f{background:#2f2457;border-radius:14px;padding:12px 14px;color:#fff}
+.f b{display:block;font:600 13px/1.3 Inter,sans-serif;color:#cfc5ee;margin-bottom:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input,select{font:16px Inter,sans-serif;padding:10px 12px;min-height:44px;border-radius:10px;border:1px solid #4a3d7e;background:#16102e;color:#fff;width:100%}
+.row input{flex:1 1 130px;width:auto}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+small{display:block;color:#b5abd6;font-size:13px;margin-top:6px}
+details.set{margin-top:12px;color:#fff}
+details.set summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:#cfc5ee;font-weight:600}
+.go{margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+button{font:600 16px Inter,sans-serif;min-height:48px;padding:0 24px;border:0;border-radius:999px;background:var(--acc);color:#1b1430;cursor:pointer}
+#err{color:#ffb4a0;font-weight:600}
+label.ck{display:flex;gap:10px;align-items:center;min-height:44px}
+label.ck input{width:22px;height:22px;min-height:0}
+</style>
+<form id="fm"><div class="wrap">
+<datalist id="aps"></datalist>
+<div class="grid">
+ <div class="f"><b>From</b><input id="from" list="aps" autocomplete="off" value="SIN" aria-label="From airport"><small id="fromN"></small></div>
+ <div class="f"><b>To</b><input id="to" list="aps" autocomplete="off" value="LHR" aria-label="To airport"><small id="toN"></small></div>
+ <div class="f"><b>Departs (local time at origin)</b><div class="row"><input type="date" id="dd" aria-label="Departure date"><input type="time" id="dt" value="23:35" aria-label="Departure time"></div></div>
+ <div class="f"><b>Arrives (local time at destination)</b><div class="row"><input type="date" id="ad" aria-label="Arrival date"><input type="time" id="at" value="06:00" aria-label="Arrival time"></div></div>
+</div>
+<details class="set"><summary>Calculation settings</summary>
+<div class="grid">
+ <div class="f"><b>Asr starts when shadow is</b><select id="asr"><option value="2">2× object length (Hanafi)</option><option value="1">1× object length (Shafi'i, Maliki, Hanbali)</option></select></div>
+ <div class="f"><b>Fajr / Isha sun angle below horizon</b><div class="row"><input type="number" id="fa" value="18" step="0.5" min="10" max="20" aria-label="Fajr angle"><input type="number" id="ia" value="18" step="0.5" min="10" max="20" aria-label="Isha angle"></div><small>18° = true dawn and the white glow fully gone (Abu Hanifa)</small></div>
+ <div class="f"><label class="ck"><input type="checkbox" id="dip" checked> Use sunrise and sunset as seen from the plane</label><small>At cruising height the sun sets later and rises earlier than on the ground</small></div>
+ <div class="f"><b>Cruising altitude (feet)</b><input type="number" id="cru" value="37000" step="1000" min="0" max="45000"></div>
+</div>
+<small>Not on the list? Type coordinates and a time zone, e.g. <code>33.55,72.83 Asia/Karachi</code></small>
+</details>
+<div class="go"><button type="submit">Work it out</button><span id="err" role="alert"></span></div>
+</div></form>
+
+<style>
+#out{padding:26px 0 10px}
+.sum{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 18px;color:var(--mute)}
+.sum strong{color:var(--ink);font-size:20px;font-family:Outfit,sans-serif;display:block}
+.headline{font-size:clamp(24px,4.6vw,34px);margin:0 0 16px}
+.headline em{font-style:normal;color:var(--acc)}
+.strip{position:relative;height:74px;border-radius:14px;margin:34px 0 34px}
+.mk{position:absolute;top:-6px;bottom:-6px;width:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.mk span{position:absolute;left:50%;transform:translateX(-50%);font:600 13px Inter,sans-serif;white-space:nowrap;color:var(--ink)}
+.mk.t span{bottom:100%;margin-bottom:4px}.mk.b span{top:100%;margin-top:4px}
+.ends{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);margin-top:-22px}
+.ends span:last-child{text-align:right}
+</style>
+<main id="out" class="wrap" aria-live="polite"></main>
+
+<style>
+.wins{display:grid;gap:12px;margin:8px 0 28px}
+.w{background:var(--card);border-radius:16px;padding:16px 18px}
+.w h3{font-size:22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.chip{font:600 13px Inter,sans-serif;padding:4px 10px;border-radius:999px;background:var(--acc);color:#1b1430}
+.chip.soft{background:var(--line);color:var(--ink)}
+.w dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:10px 0 0}
+.w dt{color:var(--mute)}.w dd{margin:0}
+.w.none{background:transparent;border:1px dashed var(--line);padding:10px 18px;color:var(--mute)}
+.qb{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+h2{font-size:26px;margin:6px 0 12px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mute);font-size:14px}
+.note{color:var(--mute);font-size:14px;max-width:70ch;margin:24px 0 40px}
+</style>
+
+<script>
+{
+const AP=[
+["LHR","London Heathrow",51.4700,-0.4543,"Europe/London"],["LGW","London Gatwick",51.1537,-0.1821,"Europe/London"],["STN","London Stansted",51.8850,0.2350,"Europe/London"],["LTN","London Luton",51.8747,-0.3683,"Europe/London"],["MAN","Manchester",53.3537,-2.2750,"Europe/London"],["BHX","Birmingham",52.4539,-1.7480,"Europe/London"],["EDI","Edinburgh",55.9500,-3.3725,"Europe/London"],["GLA","Glasgow",55.8719,-4.4331,"Europe/London"],["DUB","Dublin",53.4264,-6.2499,"Europe/Dublin"],
+["SIN","Singapore Changi",1.3644,103.9915,"Asia/Singapore"],["KUL","Kuala Lumpur",2.7456,101.7099,"Asia/Kuala_Lumpur"],["PEN","Penang",5.2971,100.2770,"Asia/Kuala_Lumpur"],["CGK","Jakarta",-6.1256,106.6559,"Asia/Jakarta"],["DPS","Bali Denpasar",-8.7482,115.1670,"Asia/Makassar"],["BKK","Bangkok",13.6900,100.7501,"Asia/Bangkok"],["HKG","Hong Kong",22.3080,113.9185,"Asia/Hong_Kong"],["MNL","Manila",14.5086,121.0198,"Asia/Manila"],["TPE","Taipei",25.0797,121.2342,"Asia/Taipei"],["PEK","Beijing",40.0799,116.6031,"Asia/Shanghai"],["PVG","Shanghai Pudong",31.1443,121.8083,"Asia/Shanghai"],["CAN","Guangzhou",23.3924,113.2988,"Asia/Shanghai"],["ICN","Seoul Incheon",37.4602,126.4407,"Asia/Seoul"],["NRT","Tokyo Narita",35.7720,140.3929,"Asia/Tokyo"],["HND","Tokyo Haneda",35.5494,139.7798,"Asia/Tokyo"],
+["DEL","Delhi",28.5562,77.1000,"Asia/Kolkata"],["BOM","Mumbai",19.0896,72.8656,"Asia/Kolkata"],["BLR","Bengaluru",13.1986,77.7066,"Asia/Kolkata"],["MAA","Chennai",12.9941,80.1709,"Asia/Kolkata"],["HYD","Hyderabad",17.2403,78.4294,"Asia/Kolkata"],["CCU","Kolkata",22.6547,88.4467,"Asia/Kolkata"],["COK","Kochi",10.1520,76.4019,"Asia/Kolkata"],["ISB","Islamabad",33.5490,72.8250,"Asia/Karachi"],["LHE","Lahore",31.5216,74.4036,"Asia/Karachi"],["KHI","Karachi",24.9065,67.1608,"Asia/Karachi"],["SKT","Sialkot",32.5356,74.3639,"Asia/Karachi"],["PEW","Peshawar",33.9939,71.5146,"Asia/Karachi"],["MUX","Multan",30.2032,71.4191,"Asia/Karachi"],["DAC","Dhaka",23.8433,90.3978,"Asia/Dhaka"],["ZYL","Sylhet",24.9632,91.8668,"Asia/Dhaka"],["CMB","Colombo",7.1808,79.8841,"Asia/Colombo"],["MLE","Malé",4.1918,73.5290,"Indian/Maldives"],["KTM","Kathmandu",27.6966,85.3591,"Asia/Kathmandu"],["TAS","Tashkent",41.2579,69.2812,"Asia/Tashkent"],
+["DXB","Dubai",25.2532,55.3657,"Asia/Dubai"],["DWC","Dubai World Central",24.8960,55.1610,"Asia/Dubai"],["AUH","Abu Dhabi",24.4330,54.6511,"Asia/Dubai"],["SHJ","Sharjah",25.3286,55.5172,"Asia/Dubai"],["DOH","Doha",25.2731,51.6081,"Asia/Qatar"],["BAH","Bahrain",26.2708,50.6336,"Asia/Bahrain"],["KWI","Kuwait",29.2266,47.9689,"Asia/Kuwait"],["MCT","Muscat",23.5933,58.2844,"Asia/Muscat"],["JED","Jeddah",21.6796,39.1565,"Asia/Riyadh"],["MED","Madinah",24.5534,39.7051,"Asia/Riyadh"],["RUH","Riyadh",24.9576,46.6988,"Asia/Riyadh"],["DMM","Dammam",26.4712,49.7979,"Asia/Riyadh"],["AMM","Amman",31.7226,35.9932,"Asia/Amman"],["BEY","Beirut",33.8209,35.4884,"Asia/Beirut"],["IKA","Tehran",35.4161,51.1522,"Asia/Tehran"],["IST","Istanbul",41.2753,28.7519,"Europe/Istanbul"],["SAW","Istanbul Sabiha Gökçen",40.8986,29.3092,"Europe/Istanbul"],["AYT","Antalya",36.8987,30.8005,"Europe/Istanbul"],["CAI","Cairo",30.1219,31.4056,"Africa/Cairo"],
+["CMN","Casablanca",33.3675,-7.5898,"Africa/Casablanca"],["RAK","Marrakesh",31.6069,-8.0363,"Africa/Casablanca"],["TUN","Tunis",36.8510,10.2272,"Africa/Tunis"],["ALG","Algiers",36.6910,3.2154,"Africa/Algiers"],["ADD","Addis Ababa",8.9779,38.7993,"Africa/Addis_Ababa"],["NBO","Nairobi",-1.3192,36.9278,"Africa/Nairobi"],["DAR","Dar es Salaam",-6.8781,39.2026,"Africa/Dar_es_Salaam"],["JNB","Johannesburg",-26.1337,28.2420,"Africa/Johannesburg"],["CPT","Cape Town",-33.9715,18.6021,"Africa/Johannesburg"],["LOS","Lagos",6.5774,3.3212,"Africa/Lagos"],["ACC","Accra",5.6052,-0.1668,"Africa/Accra"],
+["CDG","Paris CDG",49.0097,2.5479,"Europe/Paris"],["AMS","Amsterdam",52.3105,4.7683,"Europe/Amsterdam"],["BRU","Brussels",50.9010,4.4844,"Europe/Brussels"],["FRA","Frankfurt",50.0379,8.5622,"Europe/Berlin"],["MUC","Munich",48.3538,11.7861,"Europe/Berlin"],["BER","Berlin",52.3667,13.5033,"Europe/Berlin"],["ZRH","Zurich",47.4582,8.5555,"Europe/Zurich"],["GVA","Geneva",46.2381,6.1090,"Europe/Zurich"],["VIE","Vienna",48.1103,16.5697,"Europe/Vienna"],["CPH","Copenhagen",55.6180,12.6508,"Europe/Copenhagen"],["ARN","Stockholm",59.6498,17.9238,"Europe/Stockholm"],["OSL","Oslo",60.1976,11.1004,"Europe/Oslo"],["HEL","Helsinki",60.3172,24.9633,"Europe/Helsinki"],["MAD","Madrid",40.4983,-3.5676,"Europe/Madrid"],["BCN","Barcelona",41.2974,2.0833,"Europe/Madrid"],["LIS","Lisbon",38.7742,-9.1342,"Europe/Lisbon"],["FCO","Rome",41.8003,12.2389,"Europe/Rome"],["MXP","Milan Malpensa",45.6306,8.7281,"Europe/Rome"],["ATH","Athens",37.9364,23.9445,"Europe/Athens"],["WAW","Warsaw",52.1657,20.9671,"Europe/Warsaw"],["PRG","Prague",50.1008,14.2600,"Europe/Prague"],["BUD","Budapest",47.4369,19.2556,"Europe/Budapest"],
+["JFK","New York JFK",40.6413,-73.7781,"America/New_York"],["EWR","Newark",40.6895,-74.1745,"America/New_York"],["BOS","Boston",42.3656,-71.0096,"America/New_York"],["IAD","Washington Dulles",38.9531,-77.4565,"America/New_York"],["ATL","Atlanta",33.6407,-84.4277,"America/New_York"],["MIA","Miami",25.7959,-80.2870,"America/New_York"],["ORD","Chicago O'Hare",41.9742,-87.9073,"America/Chicago"],["DFW","Dallas Fort Worth",32.8998,-97.0403,"America/Chicago"],["IAH","Houston",29.9902,-95.3368,"America/Chicago"],["DEN","Denver",39.8561,-104.6737,"America/Denver"],["LAX","Los Angeles",33.9416,-118.4085,"America/Los_Angeles"],["SFO","San Francisco",37.6213,-122.3790,"America/Los_Angeles"],["SEA","Seattle",47.4502,-122.3088,"America/Los_Angeles"],["YYZ","Toronto",43.6777,-79.6248,"America/Toronto"],["YUL","Montreal",45.4706,-73.7408,"America/Toronto"],["YVR","Vancouver",49.1967,-123.1815,"America/Vancouver"],["MEX","Mexico City",19.4361,-99.0719,"America/Mexico_City"],["GRU","São Paulo",-23.4356,-46.4731,"America/Sao_Paulo"],["EZE","Buenos Aires",-34.8222,-58.5358,"America/Argentina/Buenos_Aires"],
+["SYD","Sydney",-33.9399,151.1753,"Australia/Sydney"],["MEL","Melbourne",-37.6690,144.8410,"Australia/Melbourne"],["BNE","Brisbane",-27.3942,153.1218,"Australia/Brisbane"],["PER","Perth",-31.9385,115.9672,"Australia/Perth"],["AKL","Auckland",-37.0082,174.7850,"Pacific/Auckland"]
+];
+const byCode=Object.fromEntries(AP.map(a=>[a[0],a]));
+const $=i=>document.getElementById(i);
+$('aps').innerHTML=AP.map(a=>`<option value="${a[0]} – ${a[1]}">`).join('');
+
+const D=Math.PI/180, H=36e5, KAABA=[21.4225,39.8262];
+const COL={Fajr:'#c86b98',Zuhr:'#f5c242',Asr:'#ff7b54',Maghrib:'#b4405f',Isha:'#5b3f8c',Sunrise:'#9fd8f5'};
+const NAME={fajr:'Fajr',sunrise:'Sunrise',zuhr:'Zuhr',asr:'Asr',maghrib:'Maghrib',isha:'Isha'};
+let opt={};
+
+function sun(ms,lat,lon){
+ const T=(ms/864e5+2440587.5-2451545)/36525;
+ const L0=((280.46646+T*(36000.76983+T*0.0003032))%360+360)%360;
+ const M=357.52911+T*(35999.05029-0.0001537*T);
+ const e=0.016708634-T*(0.000042037+0.0000001267*T);
+ const C=Math.sin(M*D)*(1.914602-T*(0.004817+0.000014*T))+Math.sin(2*M*D)*(0.019993-0.000101*T)+Math.sin(3*M*D)*0.000289;
+ const om=125.04-1934.136*T, lam=L0+C-0.00569-0.00478*Math.sin(om*D);
+ const eps=23+(26+(21.448-T*(46.815+T*(0.00059-T*0.001813)))/60)/60+0.00256*Math.cos(om*D);
+ const dec=Math.asin(Math.sin(eps*D)*Math.sin(lam*D)), y=Math.tan(eps*D/2)**2;
+ const eq=4/D*(y*Math.sin(2*L0*D)-2*e*Math.sin(M*D)+4*e*y*Math.sin(M*D)*Math.cos(2*L0*D)-0.5*y*y*Math.sin(4*L0*D)-1.25*e*e*Math.sin(2*M*D));
+ const mins=((ms/6e4)%1440+1440)%1440;
+ const ha=((mins+eq+4*lon)/4-180+540)%360-180;
+ const alt=Math.asin(Math.sin(lat*D)*Math.sin(dec)+Math.cos(lat*D)*Math.cos(dec)*Math.cos(ha*D))/D;
+ return {alt,ha,dec:dec/D};
+}
+function state(t,p){
+ const s=sun(t,p.lat,p.lon);
+ const hz=-0.833-(opt.dip?1.76*Math.sqrt(Math.max(0,p.h||0))/60:0);
+ const asrAlt=Math.atan(1/(opt.asrF+Math.tan(Math.abs(p.lat-s.dec)*D)))/D;
+ return {dawn:s.alt>-opt.fa,rise:s.alt>hz,noon:s.ha>=0,asr:s.ha>0&&s.alt<asrAlt,dusk:s.alt>-opt.ia,alt:s.alt};
+}
+const EV=[['dawn',true,'fajr'],['rise',true,'sunrise'],['rise',false,'maghrib'],['noon',true,'zuhr'],['asr',true,'asr'],['dusk',false,'isha']];
+function scan(t0,t1,pos,step){
+ const ev=[];let pt=t0,ps=state(pt,pos(pt));
+ for(let t=t0+step;;t+=step){
+  if(t>t1)t=t1;
+  const cs=state(t,pos(t));
+  for(const [k,dir,name] of EV){
+   if(ps[k]!==cs[k]&&cs[k]===dir){
+    let a=pt,b=t;
+    while(b-a>4000){const m=(a+b)/2;if(state(m,pos(m))[k]===dir)b=m;else a=m}
+    ev.push({name,t:b});
+   }
+  }
+  pt=t;ps=cs;if(t>=t1)break;
+ }
+ return ev.sort((a,b)=>a.t-b.t);
+}
+function vec(lat,lon){return[Math.cos(lat*D)*Math.cos(lon*D),Math.cos(lat*D)*Math.sin(lon*D),Math.sin(lat*D)]}
+function gc(a,b){const v1=vec(a.lat,a.lon),v2=vec(b.lat,b.lon);const d=Math.acos(Math.min(1,v1[0]*v2[0]+v1[1]*v2[1]+v1[2]*v2[2]));
+ return f=>{if(d<1e-9)return{lat:a.lat,lon:a.lon};const A=Math.sin((1-f)*d)/Math.sin(d),B=Math.sin(f*d)/Math.sin(d);const x=A*v1[0]+B*v2[0],y=A*v1[1]+B*v2[1],z=A*v1[2]+B*v2[2];return{lat:Math.atan2(z,Math.hypot(x,y))/D,lon:Math.atan2(y,x)/D}}}
+function dist(a,b){const v1=vec(a.lat,a.lon),v2=vec(b.lat,b.lon);return 6371*Math.acos(Math.min(1,v1[0]*v2[0]+v1[1]*v2[1]+v1[2]*v2[2]))}
+function bearing(a,b){const y=Math.sin((b.lon-a.lon)*D)*Math.cos(b.lat*D),x=Math.cos(a.lat*D)*Math.sin(b.lat*D)-Math.sin(a.lat*D)*Math.cos(b.lat*D)*Math.cos((b.lon-a.lon)*D);return(Math.atan2(y,x)/D+360)%360}
+
+const fmts={};
+function fm(tz){return fmts[tz]||(fmts[tz]=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',weekday:'short'}))}
+function parts(ms,tz){const o={};for(const p of fm(tz).formatToParts(ms))o[p.type]=p.value;return o}
+function offset(ms,tz){const o=parts(ms,tz);return Date.UTC(+o.year,o.month-1,+o.day,+o.hour%24,+o.minute,+o.second)-Math.floor(ms/1000)*1000}
+function zoned(date,time,tz){const[y,mo,d]=date.split('-').map(Number),[h,mi]=time.split(':').map(Number);const base=Date.UTC(y,mo-1,d,h,mi);let g=base;for(let i=0;i<3;i++)g=base-offset(g,tz);return g}
+function tf(ms,tz,wd=true){const o=parts(ms,tz);return(wd?o.weekday+' ':'')+o.hour+':'+o.minute}
+function dur(ms){const m=Math.round(Math.abs(ms)/6e4);return(m>=60?Math.floor(m/60)+'h ':'')+(m%60)+'m'}
+function ll(p){return Math.abs(p.lat).toFixed(1)+'°'+(p.lat>=0?'N':'S')+' '+Math.abs(p.lon).toFixed(1)+'°'+(p.lon>=0?'E':'W')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
+
+function place(v){
+ v=v.trim();
+ const m=v.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s+([A-Za-z_\/+-]+)$/);
+ if(m){try{new Intl.DateTimeFormat('en',{timeZone:m[3]});return{code:'Custom',name:ll({lat:+m[1],lon:+m[2]}),lat:+m[1],lon:+m[2],tz:m[3]}}catch(e){return null}}
+ const c=v.slice(0,3).toUpperCase(),a=byCode[c];
+ return a?{code:a[0],name:a[1],lat:a[2],lon:a[3],tz:a[4]}:null;
+}
+function skyCol(a){
+ const S=[[-24,[11,10,26]],[-18,[28,24,64]],[-12,[70,51,122]],[-6,[178,96,127]],[-1,[255,140,90]],[3,[255,211,138]],[10,[159,216,245]],[60,[110,195,239]]];
+ if(a<=S[0][0])return'rgb(11,10,26)';
+ for(let i=1;i<S.length;i++)if(a<=S[i][0]){const[a0,c0]=S[i-1],[a1,c1]=S[i],f=(a-a0)/(a1-a0);return'rgb('+c0.map((c,j)=>Math.round(c+(c1[j]-c)*f)).join(',')+')'}
+ return'rgb(110,195,239)';
+}
+function relDesc(r){r=((r+540)%360)-180;const a=Math.abs(r),clock=Math.round(((r+360)%360)/30)%12||12;
+ const side=a<12?'straight ahead':a>168?'directly behind you':Math.round(a)+'° to the '+(r>0?'right':'left')+(a>100?' (behind the wing)':'');
+ return clock+" o'clock — "+side}
+
+function run(e){
+ e&&e.preventDefault();
+ const err=$('err');err.textContent='';
+ const A=place($('from').value),B=place($('to').value);
+ $('fromN').textContent=A?A.name+' · '+A.tz:'Airport not found';
+ $('toN').textContent=B?B.name+' · '+B.tz:'Airport not found';
+ if(!A||!B){err.textContent='Pick both airports from the list (or type coordinates).';return}
+ if(!$('dd').value||!$('dt').value||!$('ad').value||!$('at').value){err.textContent='Add departure and arrival dates and times.';return}
+ opt={asrF:+$('asr').value,fa:+$('fa').value||18,ia:+$('ia').value||18,dip:$('dip').checked,cru:(+$('cru').value||0)*0.3048};
+ const dep=zoned($('dd').value,$('dt').value,A.tz),arr=zoned($('ad').value,$('at').value,B.tz),len=arr-dep;
+ if(!(len>0)){err.textContent='Arrival needs to be after departure — check the dates.';return}
+ if(len>30*H){err.textContent='That flight is longer than 30 hours — check the dates.';return}
+ try{localStorage.setItem('flightSalah',JSON.stringify(['from','to','dd','dt','ad','at'].map(i=>$(i).value)))}catch(x){}
+
+ const path=gc(A,B),climb=Math.min(25*6e4,len*.3),desc=Math.min(30*6e4,len*.3);
+ const fpos=t=>{const f=Math.min(1,Math.max(0,(t-dep)/len)),p=path(f);p.h=opt.cru*Math.max(0,Math.min(1,(t-dep)/climb,(arr-t)/desc));return p};
+ const gA={lat:A.lat,lon:A.lon,h:0},gB={lat:B.lat,lon:B.lon,h:0};
+ const before=scan(dep-36*H,dep,()=>gA,12e4),last=before[before.length-1];
+ const inF=scan(dep,arr,fpos,6e4);
+ const next=scan(arr,arr+30*H,()=>gB,12e4)[0];
+ const wins=[];let cur=last||{name:'unknown',t:dep};
+ for(const ev of inF){wins.push({name:cur.name,s:cur.t,e:ev.t});cur=ev}
+ wins.push({name:cur.name,s:cur.t,e:next?next.t:arr});
+
+ const T2=(t)=>`${tf(t,A.tz)} ${A.code} · ${tf(t,B.tz)} ${B.code}`;
+ const onboard=wins.filter(w=>w.name!=='sunrise'&&w.s>=dep&&w.e<=arr).map(w=>NAME[w.name]);
+ const touching=wins.filter(w=>w.name!=='sunrise'&&w.name!=='unknown').map(w=>NAME[w.name]);
+
+ // sky strip
+ const N=140,stops=[];for(let i=0;i<=N;i++){const t=dep+len*i/N;stops.push(skyCol(sun(t,fpos(t).lat,fpos(t).lon).alt)+' '+(i/N*100).toFixed(2)+'%')}
+ const mks=inF.map((ev,i)=>{const pc=Math.min(97,Math.max(3,(ev.t-dep)/len*100));return`<div class="mk ${i%2?'b':'t'}" style="left:${pc}%"><span>${ev.name==='sunrise'?'Sunrise':NAME[ev.name]} ${tf(ev.t,A.tz,false)}</span></div>`}).join('');
+
+ const cards=wins.map(w=>{
+  if(w.name==='sunrise')return`<div class="w none">Sunrise ${w.s<dep?'(before takeoff)':tf(w.s,A.tz)} → midday: no obligatory prayer due.</div>`;
+  if(w.name==='unknown')return`<div class="w none">Couldn't place the prayer time at takeoff (very high latitude).</div>`;
+  const pre=w.s<dep,post=w.e>arr,n=NAME[w.name];
+  const verdict=pre&&post?['Pray before boarding, on board or after landing','soft']:pre?['Pray before boarding, or on board','soft']:post?['Pray on board, or after landing','soft']:['Pray on board',''];
+  const s0=Math.max(w.s,dep),e0=Math.min(w.e,arr);
+  const sug=Math.min(Math.max(s0,dep+20*6e4),e0-5*6e4)>s0?Math.min(Math.max(s0,dep+20*6e4),e0-5*6e4):s0;
+  const p=fpos(sug),hd=bearing(p,{lat:B.lat,lon:B.lon}),qb=bearing(p,{lat:KAABA[0],lon:KAABA[1]});
+  const startTxt=pre?`${tf(w.s,A.tz)} ${A.code} — before takeoff`:`${T2(w.s)} <br><span style="color:var(--mute)">${dur(w.s-dep)} into the flight, near ${ll(fpos(w.s))}</span>`;
+  const endTxt=post?(next||w.e>arr?`${tf(w.e,B.tz)} ${B.code} — after landing`:'after landing'):`${T2(w.e)} <br><span style="color:var(--mute)">${dur(w.e-dep)} into the flight</span>`;
+  return`<div class="w"><h3><span class="dot" style="background:${COL[n]}"></span>${n}<span class="chip ${verdict[1]}">${verdict[0]}</span></h3>
+<dl><dt>Starts</dt><dd>${startTxt}</dd><dt>Ends</dt><dd>${endTxt}</dd><dt>On board</dt><dd>${dur(e0-s0)} of this window is in the air${e0-s0<25*6e4&&!pre&&!post?' — <strong>tight, be ready</strong>':''}</dd></dl>
+<div class="qb">At ${T2(sug)}: Qibla is at <strong>${relDesc(qb-hd)}</strong> of the plane's nose (compass ${Math.round(qb)}°, plane heading ≈${Math.round(hd)}°).</div></div>`;
+ }).join('');
+
+ const table=(P,date)=>{const d0=zoned(date,'00:00',P.tz),ev=scan(d0,d0+24*H,()=>({lat:P.lat,lon:P.lon,h:0}),12e4),g=k=>{const x=ev.find(v=>v.name===k);return x?tf(x.t,P.tz,false):'—'};return['fajr','sunrise','zuhr','asr','maghrib','isha'].map(g)};
+ const ta=table(A,$('dd').value),tb=table(B,$('ad').value);
+
+ $('out').innerHTML=`
+<p class="headline">${onboard.length?`Prayer${onboard.length>1?'s':''} that fall entirely in the air: <em>${onboard.join(', ')}</em>`:`No prayer falls entirely in the air${touching.length?` — but ${esc(touching.join(', '))} time${touching.length>1?'s':''} overlap the flight`:''}`}</p>
+<div class="sum"><span><strong>${dur(len)}</strong>flight time</span><span><strong>${Math.round(dist(A,B)).toLocaleString()} km</strong>great-circle route</span><span><strong>${last?NAME[last.name]:'—'}</strong>time at takeoff</span><span><strong>${next&&wins.length?NAME[wins[wins.length-1].name]:'—'}</strong>time on landing</span></div>
+<div class="strip" style="background:linear-gradient(90deg,${stops.join(',')})" role="img" aria-label="Sky colour above the plane from takeoff to landing">${mks}</div>
+<div class="ends"><span>Takeoff<br>${tf(dep,A.tz)} ${esc(A.code)}</span><span>Landing<br>${tf(arr,B.tz)} ${esc(B.code)}</span></div>
+<h2 style="margin-top:28px">Prayer windows, in order</h2>
+<p style="margin:-4px 0 12px;color:var(--mute);font-size:14px">Times shown in both ${esc(A.code)} and ${esc(B.code)} local time.</p>
+<div class="wins">${cards}</div>
+<h2>On the ground, for comparison</h2>
+<div class="scroll"><table><thead><tr><th></th><th>${esc(A.code)} · ${esc($('dd').value)}</th><th>${esc(B.code)} · ${esc($('ad').value)}</th></tr></thead><tbody>
+${['Fajr','Sunrise','Zuhr','Asr','Maghrib','Isha'].map((n,i)=>`<tr><th scope="row">${n}</th><td>${ta[i]}</td><td>${tb[i]}</td></tr>`).join('')}
+</tbody></table></div>
+<p class="note">How it works: the plane is assumed to fly the shortest (great-circle) route at a steady speed, climbing for the first ~25 minutes and descending for the last ~30. Every minute the app checks the sun's height and shadow at the plane's position, so times can differ from the ground by a lot on east–west flights. Real routes, delays and winds shift things, so allow 10–15 minutes either side and go by what you see through the window where you can. These are calculated times, not rulings — for questions like praying seated or facing Qibla on board, ask your scholar.</p>`;
+}
+
+// defaults: saved inputs, else a sample flight tomorrow
+const td=new Date(),ld=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const t1=new Date(td.getFullYear(),td.getMonth(),td.getDate()+1),t2=new Date(td.getFullYear(),td.getMonth(),td.getDate()+2);
+$('dd').value=ld(t1);$('ad').value=ld(t2);
+try{const s=JSON.parse(localStorage.getItem('flightSalah')||'null');if(Array.isArray(s)&&s.length===6)['from','to','dd','dt','ad','at'].forEach((i,k)=>{if(s[k])$(i).value=s[k]})}catch(x){}
+$('fm').addEventListener('submit',run);
+let tm;$('fm').addEventListener('change',()=>{clearTimeout(tm);tm=setTimeout(run,250)});
+run();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
