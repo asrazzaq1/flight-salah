@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prayer times on a flight</title>
-<meta name="claude:search" content="A calculator that works out when each of the five daily Islamic prayers begins and ends during a flight, using the great-circle route and the sun's position at the plane's location. Enter departure and arrival airports and local times to get a sky-colour timeline, prayer windows, Hanafi Asr and Isha options, and the Qibla direction relative to the plane's nose. Also links a how-to video and scholars' answers on praying on board and combining prayers. Similar to an in-flight salah or namaz time finder.">
+<meta name="claude:search" content="A calculator that works out when each of the five daily Islamic prayers begins and ends during a flight, using the great-circle route and the sun's position at the plane's location. Enter departure and arrival airports and local times to get a sky-colour timeline, prayer windows, Hanafi Asr and Isha options, and the Qibla direction relative to the plane's nose. Also links a how-to video on praying on board. Similar to an in-flight salah or namaz time finder.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -108,6 +108,7 @@ th{font-weight:600;color:var(--mute);font-size:14px}
 
 <style>
 #guide p{color:var(--mute);max-width:65ch;margin:0 0 14px}
+.vid:hover{outline:2px solid var(--acc)}
 .vid{display:flex;gap:14px;align-items:center;background:var(--band);color:#fff;border-radius:16px;padding:16px 18px;text-decoration:none;margin:0 0 22px}
 .vid i{flex:none;width:48px;height:48px;border-radius:50%;background:var(--acc);display:grid;place-items:center}
 .vid i::after{content:"";border-left:16px solid #1b1430;border-block:10px solid transparent;margin-left:4px}
@@ -120,30 +121,13 @@ details.fold[open]>summary::after{content:"Hide"}
 details.fold>summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:14px}
 details.fold>div{padding:0 16px 16px}
 #guide{margin:6px 0 18px}
-.links{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-.links a{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;min-height:44px}
-.links a span{display:block;color:var(--mute);font-size:14px}
-.links a:hover,.vid:hover{border-color:var(--acc)}
 footer{background:var(--band);color:#d7cff0;padding:22px 0;font-size:15px}
 footer a{color:#fff;font-weight:600}
 </style>
 <div id="hold" hidden><section id="guide">
 <h2>Praying on board</h2>
-<p>Scholars differ on details such as praying seated and combining prayers. These answers explain the rulings. Check with a scholar you trust for your own situation.</p>
+<p>For questions about how to pray on board, check with a scholar you trust.</p>
 <a class="vid" href="https://youtube.com/shorts/P82u8AC2vrY" target="_blank" rel="noopener"><i></i><div><strong>Video: how to pray on a plane</strong><span>Watch on YouTube</span></div></a>
-<details class="fold"><summary>How to pray on a plane</summary><div><ul class="links">
-<li><a href="https://islamqa.org/hanafi/darul-iftaa-chicago/271239/how-to-pray-salah-on-an-airplane-a-detailed-fiqh-guide-2/" target="_blank" rel="noopener">How to pray salah on an airplane: a detailed fiqh guide<span>Darul Iftaa Chicago · Hanafi</span></a></li>
-<li><a href="https://islamqa.org/hanafi/darulfiqh/76416/how-do-i-perform-salah-on-an-aeroplane/" target="_blank" rel="noopener">How do I perform salah on an aeroplane?<span>Darulfiqh · Hanafi</span></a></li>
-<li><a href="https://islamqa.org/hanafi/darulifta-deoband/137661/" target="_blank" rel="noopener">Can I pray fard salah sitting on a flight? Do I need to repeat it?<span>Darul Uloom Deoband · Hanafi</span></a></li>
-<li><a href="https://islamqa.info/en/answers/21874" target="_blank" rel="noopener">Praying on board an airplane<span>IslamQA.info · Hanbali</span></a></li>
-</ul>
-</div></details>
-<details class="fold"><summary>Combining prayers when travelling</summary><div><ul class="links">
-<li><a href="https://islamqa.org/hanafi/islamicportal/117730/combining-prayers-for-travellers/" target="_blank" rel="noopener">Combining prayers for travellers<span>IslamicPortal · Hanafi</span></a></li>
-<li><a href="https://islamqa.org/hanafi/daruliftaa-birmingham/170696/can-a-hanafi-combine-salah/" target="_blank" rel="noopener">Can a Hanafi combine salah?<span>Darul Ifta Birmingham · Hanafi</span></a></li>
-<li><a href="https://islamqa.org/?p=271096" target="_blank" rel="noopener">Combining prayers while travelling: a Hanafi perspective<span>Darul Iftaa Chicago · Hanafi</span></a></li>
-<li><a href="https://islamqa.info/en/answers/49885" target="_blank" rel="noopener">Is combining prayers when travelling permissible?<span>IslamQA.info · Hanbali</span></a></li>
-</ul></div></details>
 </section></div>
 <footer><div class="wrap">Made by Sultan's Shield · <a href="https://www.instagram.com/sultans.shield" target="_blank" rel="noopener">Follow on Instagram @sultans.shield</a></div></footer>
 
